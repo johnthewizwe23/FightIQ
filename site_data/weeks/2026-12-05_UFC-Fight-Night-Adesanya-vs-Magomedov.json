@@ -4,24 +4,24 @@
   "slug": "2026-12-05_UFC-Fight-Night-Adesanya-vs-Magomedov",
   "source": "odds feed",
   "published_at": "2026-11-23T00:55:27+00:00",
-  "updated_at": "2026-11-28T18:30:10+00:00",
+  "updated_at": "2026-11-29T00:01:42+00:00",
   "locks_at": "2026-12-05T15:00:00+00:00",
   "bouts": [
     {
       "pick": "Israel Adesanya",
       "opponent": "Shara Magomedov",
-      "p": 0.5848,
+      "p": 0.5731,
       "p_model": 0.4495,
-      "p_market": 0.6123,
+      "p_market": 0.5993,
       "odds": 1.64,
-      "opp_odds": 2.6,
+      "opp_odds": 2.42,
       "debut": false,
       "debut_names": [],
-      "bet": "Shara Magomedov",
-      "bet_odds": 2.6,
-      "bet_p": 0.4152,
-      "edge": 0.0794,
-      "stake": 1.24,
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
       "first_odds": {
         "Israel Adesanya": 1.64,
         "Shara Magomedov": 2.45
@@ -31,11 +31,6 @@
           "odds": 2.62,
           "at": "2026-11-24T18:58:11+00:00"
         }
-      },
-      "bet_first": {
-        "odds": 2.62,
-        "at": "2026-11-24T18:58:11+00:00",
-        "side": "Shara Magomedov"
       }
     },
     {
@@ -62,18 +57,18 @@
     {
       "pick": "Mario Pinto",
       "opponent": "Serghei Spivac",
-      "p": 0.7954,
+      "p": 0.7873,
       "p_model": 0.7898,
-      "p_market": 0.7427,
-      "odds": 1.32,
+      "p_market": 0.732,
+      "odds": 1.35,
       "opp_odds": 3.55,
       "debut": false,
       "debut_names": [],
-      "bet": null,
-      "bet_odds": null,
-      "bet_p": null,
-      "edge": null,
-      "stake": null,
+      "bet": "Mario Pinto",
+      "bet_odds": 1.35,
+      "bet_p": 0.7873,
+      "edge": 0.0628,
+      "stake": 2.0,
       "first_odds": {
         "Mario Pinto": 1.35,
         "Serghei Spivac": 3.2
@@ -83,6 +78,11 @@
           "odds": 1.35,
           "at": "2026-11-23T00:55:27+00:00"
         }
+      },
+      "bet_first": {
+        "odds": 1.35,
+        "at": "2026-11-23T00:55:27+00:00",
+        "side": "Mario Pinto"
       }
     },
     {
@@ -174,11 +174,11 @@
     {
       "pick": "Uran Satybaldiev",
       "opponent": "Ivan Gnizditskiy",
-      "p": 0.5313,
+      "p": 0.5375,
       "p_model": 0.5254,
-      "p_market": 0.5262,
+      "p_market": 0.5333,
       "odds": 1.83,
-      "opp_odds": 2.02,
+      "opp_odds": 2.08,
       "debut": true,
       "debut_names": [
         "Ivan Gnizditskiy"
@@ -220,17 +220,17 @@
     {
       "pick": "Pavel Andrusca",
       "opponent": "Mahammadali Osmanli",
-      "p": 0.6486,
+      "p": 0.6582,
       "p_model": 0.7819,
-      "p_market": 0.5595,
-      "odds": 1.72,
-      "opp_odds": 2.15,
+      "p_market": 0.5711,
+      "odds": 1.71,
+      "opp_odds": 2.25,
       "debut": false,
       "debut_names": [],
       "bet": "Pavel Andrusca",
-      "bet_odds": 1.72,
-      "bet_p": 0.6486,
-      "edge": 0.1156,
+      "bet_odds": 1.71,
+      "bet_p": 0.6582,
+      "edge": 0.1255,
       "stake": 2.0,
       "first_odds": {
         "Pavel Andrusca": 1.73,
