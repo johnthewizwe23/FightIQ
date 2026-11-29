@@ -4,24 +4,24 @@
   "slug": "2026-12-05_UFC-Fight-Night-Adesanya-vs-Magomedov",
   "source": "odds feed",
   "published_at": "2026-11-23T00:55:27+00:00",
-  "updated_at": "2026-11-29T07:31:07+00:00",
+  "updated_at": "2026-11-29T16:24:44+00:00",
   "locks_at": "2026-12-05T15:00:00+00:00",
   "bouts": [
     {
       "pick": "Israel Adesanya",
       "opponent": "Shara Magomedov",
-      "p": 0.5759,
+      "p": 0.5824,
       "p_model": 0.4495,
-      "p_market": 0.6024,
+      "p_market": 0.6096,
       "odds": 1.64,
-      "opp_odds": 2.46,
+      "opp_odds": 2.56,
       "debut": false,
       "debut_names": [],
-      "bet": null,
-      "bet_odds": null,
-      "bet_p": null,
-      "edge": null,
-      "stake": null,
+      "bet": "Shara Magomedov",
+      "bet_odds": 2.56,
+      "bet_p": 0.4176,
+      "edge": 0.0691,
+      "stake": 1.11,
       "first_odds": {
         "Israel Adesanya": 1.64,
         "Shara Magomedov": 2.45
@@ -31,15 +31,20 @@
           "odds": 2.62,
           "at": "2026-11-24T18:58:11+00:00"
         }
+      },
+      "bet_first": {
+        "odds": 2.62,
+        "at": "2026-11-24T18:58:11+00:00",
+        "side": "Shara Magomedov"
       }
     },
     {
       "pick": "Ian Machado Garry",
       "opponent": "Yaroslav Amosov",
-      "p": 0.636,
+      "p": 0.6321,
       "p_model": 0.5777,
-      "p_market": 0.6265,
-      "odds": 1.58,
+      "p_market": 0.622,
+      "odds": 1.6,
       "opp_odds": 2.62,
       "debut": false,
       "debut_names": [],
@@ -109,11 +114,11 @@
     {
       "pick": "Akbar Abdullaev",
       "opponent": "Mairon Santos",
-      "p": 0.6243,
+      "p": 0.6225,
       "p_model": 0.2386,
-      "p_market": 0.7272,
+      "p_market": 0.7255,
       "odds": 1.35,
-      "opp_odds": 3.4,
+      "opp_odds": 3.35,
       "debut": true,
       "debut_names": [
         "Akbar Abdullaev"
@@ -323,10 +328,10 @@
     {
       "pick": "Mateusz Rebecki",
       "opponent": "Elves Brener",
-      "p": 0.5809,
+      "p": 0.5825,
       "p_model": 0.5957,
-      "p_market": 0.5574,
-      "odds": 1.76,
+      "p_market": 0.5592,
+      "odds": 1.75,
       "opp_odds": 2.2,
       "debut": false,
       "debut_names": [],
