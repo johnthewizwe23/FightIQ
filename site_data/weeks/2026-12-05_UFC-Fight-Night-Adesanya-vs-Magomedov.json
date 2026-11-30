@@ -4,24 +4,24 @@
   "slug": "2026-12-05_UFC-Fight-Night-Adesanya-vs-Magomedov",
   "source": "odds feed",
   "published_at": "2026-11-23T00:55:27+00:00",
-  "updated_at": "2026-11-29T17:00:07+00:00",
+  "updated_at": "2026-11-30T01:58:03+00:00",
   "locks_at": "2026-12-05T15:00:00+00:00",
   "bouts": [
     {
       "pick": "Israel Adesanya",
       "opponent": "Shara Magomedov",
-      "p": 0.5824,
+      "p": 0.5836,
       "p_model": 0.4495,
-      "p_market": 0.6096,
+      "p_market": 0.6109,
       "odds": 1.64,
-      "opp_odds": 2.56,
+      "opp_odds": 2.58,
       "debut": false,
       "debut_names": [],
       "bet": "Shara Magomedov",
-      "bet_odds": 2.56,
-      "bet_p": 0.4176,
-      "edge": 0.0691,
-      "stake": 1.11,
+      "bet_odds": 2.58,
+      "bet_p": 0.4164,
+      "edge": 0.0743,
+      "stake": 1.17,
       "first_odds": {
         "Israel Adesanya": 1.64,
         "Shara Magomedov": 2.45
@@ -62,18 +62,18 @@
     {
       "pick": "Mario Pinto",
       "opponent": "Serghei Spivac",
-      "p": 0.7926,
+      "p": 0.7954,
       "p_model": 0.7898,
-      "p_market": 0.739,
-      "odds": 1.33,
+      "p_market": 0.7427,
+      "odds": 1.32,
       "opp_odds": 3.55,
       "debut": false,
       "debut_names": [],
-      "bet": "Mario Pinto",
-      "bet_odds": 1.33,
-      "bet_p": 0.7926,
-      "edge": 0.0542,
-      "stake": 2.0,
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
       "first_odds": {
         "Mario Pinto": 1.35,
         "Serghei Spivac": 3.2
@@ -83,11 +83,6 @@
           "odds": 1.35,
           "at": "2026-11-23T00:55:27+00:00"
         }
-      },
-      "bet_first": {
-        "odds": 1.35,
-        "at": "2026-11-23T00:55:27+00:00",
-        "side": "Mario Pinto"
       }
     },
     {
@@ -114,11 +109,11 @@
     {
       "pick": "Akbar Abdullaev",
       "opponent": "Mairon Santos",
-      "p": 0.6225,
+      "p": 0.6278,
       "p_model": 0.2386,
-      "p_market": 0.7255,
+      "p_market": 0.7305,
       "odds": 1.35,
-      "opp_odds": 3.35,
+      "opp_odds": 3.5,
       "debut": true,
       "debut_names": [
         "Akbar Abdullaev"
@@ -179,11 +174,11 @@
     {
       "pick": "Uran Satybaldiev",
       "opponent": "Ivan Gnizditskiy",
-      "p": 0.5375,
+      "p": 0.559,
       "p_model": 0.5254,
-      "p_market": 0.5333,
-      "odds": 1.83,
-      "opp_odds": 2.08,
+      "p_market": 0.5574,
+      "odds": 1.76,
+      "opp_odds": 2.2,
       "debut": true,
       "debut_names": [
         "Ivan Gnizditskiy"
@@ -256,11 +251,11 @@
     {
       "pick": "Matthieu Duclos",
       "opponent": "Modestino Rodrigues",
-      "p": 0.5584,
+      "p": 0.5647,
       "p_model": 0.5484,
-      "p_market": 0.5487,
-      "odds": 1.75,
-      "opp_odds": 2.1,
+      "p_market": 0.5558,
+      "odds": 1.74,
+      "opp_odds": 2.15,
       "debut": true,
       "debut_names": [
         "Modestino Rodrigues"
@@ -302,10 +297,10 @@
     {
       "pick": "Luke Riley",
       "opponent": "Gabriel Santos",
-      "p": 0.6069,
+      "p": 0.6037,
       "p_model": 0.6577,
-      "p_market": 0.5642,
-      "odds": 1.7,
+      "p_market": 0.5605,
+      "odds": 1.72,
       "opp_odds": 2.16,
       "debut": false,
       "debut_names": [],
@@ -328,11 +323,11 @@
     {
       "pick": "Mateusz Rebecki",
       "opponent": "Elves Brener",
-      "p": 0.5825,
+      "p": 0.578,
       "p_model": 0.5957,
-      "p_market": 0.5592,
+      "p_market": 0.5541,
       "odds": 1.75,
-      "opp_odds": 2.2,
+      "opp_odds": 2.15,
       "debut": false,
       "debut_names": [],
       "bet": null,
