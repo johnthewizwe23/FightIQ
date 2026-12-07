@@ -4,7 +4,7 @@
   "slug": "2026-12-12_UFC-Oliveira-vs-Lopes",
   "source": "odds feed",
   "published_at": "2026-12-07T01:53:14+00:00",
-  "updated_at": "2026-12-07T01:53:14+00:00",
+  "updated_at": "2026-12-07T02:07:47+00:00",
   "locks_at": "2026-12-12T22:15:00+00:00",
   "bouts": [
     {
@@ -104,17 +104,17 @@
     {
       "pick": "Shanelle Dyer",
       "opponent": "Angela Hill",
-      "p": 0.7948,
+      "p": 0.8019,
       "p_model": 0.8461,
-      "p_market": 0.7137,
-      "odds": 1.38,
+      "p_market": 0.7237,
+      "odds": 1.35,
       "opp_odds": 3.3,
       "debut": false,
       "debut_names": [],
       "bet": "Shanelle Dyer",
-      "bet_odds": 1.38,
-      "bet_p": 0.7948,
-      "edge": 0.0968,
+      "bet_odds": 1.35,
+      "bet_p": 0.8019,
+      "edge": 0.0826,
       "stake": 2.0,
       "first_odds": {
         "Shanelle Dyer": 1.38,
