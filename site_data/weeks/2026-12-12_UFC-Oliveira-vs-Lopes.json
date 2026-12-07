@@ -1,0 +1,307 @@
+{
+  "event": "UFC: Oliveira vs. Lopes",
+  "date": "2026-12-12",
+  "slug": "2026-12-12_UFC-Oliveira-vs-Lopes",
+  "source": "odds feed",
+  "published_at": "2026-12-07T01:53:14+00:00",
+  "updated_at": "2026-12-07T01:53:14+00:00",
+  "locks_at": "2026-12-12T22:15:00+00:00",
+  "bouts": [
+    {
+      "pick": "Charles Oliveira",
+      "opponent": "Diego Lopes",
+      "p": 0.6215,
+      "p_model": 0.6598,
+      "p_market": 0.5794,
+      "odds": 1.69,
+      "opp_odds": 2.3,
+      "debut": false,
+      "debut_names": [],
+      "bet": "Charles Oliveira",
+      "bet_odds": 1.69,
+      "bet_p": 0.6215,
+      "edge": 0.0503,
+      "stake": 1.82,
+      "first_odds": {
+        "Charles Oliveira": 1.69,
+        "Diego Lopes": 2.3
+      },
+      "suggested": {
+        "Charles Oliveira": {
+          "odds": 1.69,
+          "at": "2026-12-07T01:53:14+00:00"
+        }
+      },
+      "bet_first": {
+        "odds": 1.69,
+        "at": "2026-12-07T01:53:14+00:00",
+        "side": "Charles Oliveira"
+      }
+    },
+    {
+      "pick": "Sergei Pavlovich",
+      "opponent": "Alex Pereira",
+      "p": 0.6872,
+      "p_model": 0.6831,
+      "p_market": 0.6482,
+      "odds": 1.51,
+      "opp_odds": 2.7,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {
+        "Sergei Pavlovich": 1.51,
+        "Alex Pereira": 2.7
+      },
+      "suggested": {}
+    },
+    {
+      "pick": "Brandon Moreno",
+      "opponent": "Charles Johnson",
+      "p": 0.6918,
+      "p_model": 0.6051,
+      "p_market": 0.6811,
+      "odds": 1.43,
+      "opp_odds": 2.9,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {
+        "Brandon Moreno": 1.43,
+        "Charles Johnson": 2.9
+      },
+      "suggested": {}
+    },
+    {
+      "pick": "Ethyn Ewing",
+      "opponent": "Kyler Phillips",
+      "p": 0.7547,
+      "p_model": 0.7149,
+      "p_market": 0.7185,
+      "odds": 1.36,
+      "opp_odds": 3.25,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {
+        "Ethyn Ewing": 1.36,
+        "Kyler Phillips": 3.25
+      },
+      "suggested": {}
+    },
+    {
+      "pick": "Shanelle Dyer",
+      "opponent": "Angela Hill",
+      "p": 0.7948,
+      "p_model": 0.8461,
+      "p_market": 0.7137,
+      "odds": 1.38,
+      "opp_odds": 3.3,
+      "debut": false,
+      "debut_names": [],
+      "bet": "Shanelle Dyer",
+      "bet_odds": 1.38,
+      "bet_p": 0.7948,
+      "edge": 0.0968,
+      "stake": 2.0,
+      "first_odds": {
+        "Shanelle Dyer": 1.38,
+        "Angela Hill": 3.3
+      },
+      "suggested": {
+        "Shanelle Dyer": {
+          "odds": 1.38,
+          "at": "2026-12-07T01:53:14+00:00"
+        }
+      },
+      "bet_first": {
+        "odds": 1.38,
+        "at": "2026-12-07T01:53:14+00:00",
+        "side": "Shanelle Dyer"
+      }
+    },
+    {
+      "pick": "King Green",
+      "opponent": "Jared Gordon",
+      "p": 0.761,
+      "p_model": 0.8067,
+      "p_market": 0.6882,
+      "odds": 1.43,
+      "opp_odds": 3.05,
+      "debut": false,
+      "debut_names": [],
+      "bet": "King Green",
+      "bet_odds": 1.43,
+      "bet_p": 0.761,
+      "edge": 0.0882,
+      "stake": 2.0,
+      "first_odds": {
+        "King Green": 1.43,
+        "Jared Gordon": 3.05
+      },
+      "suggested": {
+        "King Green": {
+          "odds": 1.43,
+          "at": "2026-12-07T01:53:14+00:00"
+        }
+      },
+      "bet_first": {
+        "odds": 1.43,
+        "at": "2026-12-07T01:53:14+00:00",
+        "side": "King Green"
+      }
+    },
+    {
+      "pick": "Malcolm Wellmaker",
+      "opponent": "John Yannis",
+      "p": 0.5961,
+      "p_model": 0.4571,
+      "p_market": 0.6229,
+      "odds": 1.56,
+      "opp_odds": 2.5,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {
+        "Malcolm Wellmaker": 1.56,
+        "John Yannis": 2.5
+      },
+      "suggested": {}
+    },
+    {
+      "pick": "Quentin Pasley",
+      "opponent": "Junior Tafa",
+      "p": 0.7117,
+      "p_model": 0.4199,
+      "p_market": 0.7572,
+      "odds": 1.3,
+      "opp_odds": 3.8,
+      "debut": true,
+      "debut_names": [
+        "Quentin Pasley"
+      ],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {
+        "Quentin Pasley": 1.3,
+        "Junior Tafa": 3.8
+      },
+      "suggested": {}
+    },
+    {
+      "pick": "Chris Padilla",
+      "opponent": "Chase Hooper",
+      "p": 0.6843,
+      "p_model": 0.5785,
+      "p_market": 0.6811,
+      "odds": 1.43,
+      "opp_odds": 2.9,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {
+        "Chris Padilla": 1.43,
+        "Chase Hooper": 2.9
+      },
+      "suggested": {}
+    },
+    {
+      "pick": "Cody Haddon",
+      "opponent": "Chris Gutierrez",
+      "p": 0.7707,
+      "p_model": 0.6733,
+      "p_market": 0.7517,
+      "odds": 1.3,
+      "opp_odds": 3.6,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {
+        "Cody Haddon": 1.3,
+        "Chris Gutierrez": 3.6
+      },
+      "suggested": {}
+    },
+    {
+      "pick": "Michelle Montague",
+      "opponent": "Jacqueline Cavalcanti",
+      "p": 0.5396,
+      "p_model": 0.4088,
+      "p_market": 0.5776,
+      "odds": 1.7,
+      "opp_odds": 2.3,
+      "debut": false,
+      "debut_names": [],
+      "bet": "Jacqueline Cavalcanti",
+      "bet_odds": 2.3,
+      "bet_p": 0.4604,
+      "edge": 0.0589,
+      "stake": 1.13,
+      "first_odds": {
+        "Michelle Montague": 1.7,
+        "Jacqueline Cavalcanti": 2.3
+      },
+      "suggested": {
+        "Jacqueline Cavalcanti": {
+          "odds": 2.3,
+          "at": "2026-12-07T01:53:14+00:00"
+        }
+      },
+      "bet_first": {
+        "odds": 2.3,
+        "at": "2026-12-07T01:53:14+00:00",
+        "side": "Jacqueline Cavalcanti"
+      }
+    },
+    {
+      "pick": "Roque Conceicao",
+      "opponent": "Nilson Rojas",
+      "p": 0.6559,
+      "p_model": 0.4975,
+      "p_market": 0.6753,
+      "odds": 1.45,
+      "opp_odds": 2.9,
+      "debut": true,
+      "debut_names": [
+        "Roque Conceicao"
+      ],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {
+        "Roque Conceicao": 1.45,
+        "Nilson Rojas": 2.9
+      },
+      "suggested": {}
+    }
+  ]
+}
