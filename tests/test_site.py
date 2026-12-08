@@ -124,9 +124,12 @@ def test_first_posted_odds_and_bet_suggestions_survive_republishing():
                 bet_odds=3.30)]
     site.carry_odds_history(new, legacy, "2026-10-12T08:00:00+00:00")
     assert new[0]["first_odds"] == {"Brendan Allen": 1.90, "Christian Leroy Duncan": 1.95}
-    assert new[0]["bet_first"] == {"side": "Brendan Allen", "odds": 1.90, "at": "2026-10-11T14:36:00+00:00"}
+    # suggested before stakes were kept: the first stake seen since is added
+    assert new[0]["bet_first"] == {"side": "Brendan Allen", "odds": 1.90, "at": "2026-10-11T14:36:00+00:00",
+                                   "stake": BOUTS[0]["stake"]}
     assert new[1]["first_odds"] == {"Lupita Godinez": 1.44, "Ketlen Souza": 3.15}  # spelling changed, same fighter
-    assert new[1]["bet_first"] == {"side": "Ketlen Souza", "odds": 3.30, "at": "2026-10-12T08:00:00+00:00"}
+    assert new[1]["bet_first"] == {"side": "Ketlen Souza", "odds": 3.30, "stake": BOUTS[1]["stake"],
+                                   "at": "2026-10-12T08:00:00+00:00"}
     again = [dict(b) for b in new]
     again[0]["bet_odds"] = 1.75
     site.carry_odds_history(again, {"updated_at": "2026-10-12T08:00:00+00:00", "bouts": new}, "2026-10-13T08:00:00+00:00")
@@ -143,7 +146,7 @@ def test_record_page_shows_the_closing_line_check(tmp_path):
     (state / "weeks" / f"{past}_UFC-Test-Night.json").write_text(json.dumps(_week(past, f"{past}T21:00:00+00:00", bouts)))
     site.build(state, out)
     record = (out / "record.html").read_text()
-    assert "Beating the closing line?" in record and "1/2" in record and "+5.3%" in record and "-7.7%" in record
+    assert "Did the odds move our way?" in record and "1/2" in record and "+5.3%" in record and "-7.7%" in record
     assert "<td>Yes</td>" in record and "<td>No</td>" in record
     site.build(tmp_path / "empty", tmp_path / "site2")
     assert "Tracking starts with the next card" in (tmp_path / "site2" / "record.html").read_text()
@@ -158,8 +161,10 @@ def test_a_suggestion_survives_the_bet_disappearing_or_flipping_and_names_in_eit
         site.carry_odds_history(bouts, card, f"t{i}")
         card = {"updated_at": f"t{i}", "bouts": bouts}
     b = card["bouts"][0]
-    assert b["suggested"] == {"Steven Koslow": {"odds": 2.10, "at": "t1"}, "Chad Anheliger": {"odds": 1.95, "at": "t3"}}
-    assert b["bet_first"] == {"side": "Steven Koslow", "odds": 2.10, "at": "t1"}
+    stake = BOUTS[0]["stake"]
+    assert b["suggested"] == {"Steven Koslow": {"odds": 2.10, "stake": stake, "at": "t1"},
+                              "Chad Anheliger": {"odds": 1.95, "stake": stake, "at": "t3"}}
+    assert b["bet_first"] == {"side": "Steven Koslow", "odds": 2.10, "stake": stake, "at": "t1"}
     assert site._same_name("Zhang Weili", "Weili Zhang") and not site._same_name("Zhang Weili", "Yan Xiaonan")
 
 
@@ -322,3 +327,77 @@ def test_publishing_holds_the_next_card_and_fight_day_refreshes_the_current_one(
     assert site._pending_card(state, "2026-10-24", pd.Timestamp("2026-10-17T18:00:00Z"))["slug"] == "2026-10-17_UFC-Test"
     assert site._pending_card(state, "2026-10-24", pd.Timestamp("2026-10-17T21:30:00Z")) is None  # locked: move on
     assert site._pending_card(state, "2026-10-18", pd.Timestamp("2026-10-17T18:00:00Z")) is None  # same event, a day off
+
+
+def test_record_lists_bets_dropped_before_lock_and_cancelled_bouts(tmp_path):
+    """Dec 2026: the record counted bets still on at lock; four bets dropped before lock (all lost) weren't shown."""
+    state, out = tmp_path / "state", tmp_path / "site"
+    (state / "weeks").mkdir(parents=True)
+    past = (date.today() - timedelta(days=7)).isoformat()
+    bouts = [dict(BOUTS[0], suggested={"Brendan Allen": {"odds": 2.00, "stake": 2.0, "at": f"{past}T02:00:00+00:00"}}),
+             dict(BOUTS[0], pick="Julius Walker", opponent="Gerald Meerschaert", bet=None, bet_odds=None, stake=None,
+                  suggested={"Gerald Meerschaert": {"odds": 3.00, "stake": 1.0, "at": f"{past}T02:00:00+00:00"}})]
+    week = dict(_week(past, f"{past}T21:00:00+00:00", bouts), scratched=[
+        {"pick": "Leon Shahbazyan", "opponent": "Niko Price", "suggested": {"Niko Price": {"odds": 2.5, "stake": 1.0}}}])
+    (state / "weeks" / f"{past}_UFC-Test-Night.json").write_text(json.dumps(week))
+    rows = [[pd.Timestamp(past).to_pydatetime(), "UFC Test Night", "Brendan Allen vs Christian Leroy Duncan",
+             "Brendan Allen", 0.62, "W", "Brendan Allen", 1.9, 2.0, "W"],
+            [pd.Timestamp(past).to_pydatetime(), "UFC Test Night", "Julius Walker vs Gerald Meerschaert",
+             "Julius Walker", 0.7, "W", None, None, None, None]]
+    site.write_tracking(state / "tracking.csv", rows)
+    dropped = site.dropped_bets(site.load_weeks(state), site.read_tracking(state / "tracking.csv"))
+    assert [(d["bet"], d["result"], d["profit"]) for d in dropped] == [("Gerald Meerschaert", "L", -1.0),
+                                                                       ("Niko Price", "Cancelled", 0.0)]
+    site.build(state, out)
+    record = (out / "record.html").read_text()
+    assert "Bets at lock" in record and "Dropped before lock" in record and "still on when its card locked" in record
+    assert "+0.80u" in record  # every suggestion: +1.80u at lock, -1.00u dropped
+    assert "void" in record and "Last recorded before lock" in record
+
+
+def test_a_bout_that_leaves_the_card_keeps_its_suggestions_and_a_respelling_does_not_count():
+    first = [dict(BOUTS[0], pick="Israel Adesanya", opponent="Shara Magomedov", bet="Shara Magomedov", bet_odds=2.62,
+                  stake=0.99),
+             dict(BOUTS[0], pick="Abdul Hussein", opponent="Enrique Hecher Sosa", bet="Abdul Hussein", bet_odds=1.6)]
+    assert site.carry_odds_history(first, None, "t1") == []
+    card = {"updated_at": "t1", "bouts": first}
+    # new opponent for Adesanya; the feed's "Enrique Hecher Sosa" is "Hecher Sosa" on ufcstats.com
+    second = [dict(BOUTS[0], pick="Israel Adesanya", opponent="Roman Kopylov", bet=None, bet_odds=None, stake=None),
+              dict(BOUTS[0], pick="Abdul Hussein", opponent="Hecher Sosa", bet="Abdul Hussein", bet_odds=1.65)]
+    scratched = site.carry_odds_history(second, card, "t2")
+    assert [(s["opponent"], list(s["suggested"])) for s in scratched] == [("Shara Magomedov", ["Shara Magomedov"])]
+    assert second[1]["bet_first"]["odds"] == 1.6 and second[0]["suggested"] == {}
+    # if the bout comes back, its suggestion comes back with it and leaves the scratched list
+    third = [dict(first[0], bet=None, bet_odds=None, stake=None), second[1]]
+    assert site.carry_odds_history(third, {"updated_at": "t2", "bouts": second, "scratched": scratched}, "t3") == []
+    assert third[0]["suggested"]["Shara Magomedov"]["odds"] == 2.62
+
+
+def test_results_missing_from_the_fight_data_are_read_from_ufcstats(monkeypatch):
+    """Dec 2026: the fight data stopped updating, so a finished card's results never arrived."""
+    past = date.today() - timedelta(days=3)
+    rows = [[pd.Timestamp(past).to_pydatetime(), "UFC Test Night", "Brendan Allen vs Christian Leroy Duncan",
+             "Brendan Allen", 0.62, None, "Brendan Allen", 1.9, 2.0, None],
+            [pd.Timestamp(past).to_pydatetime(), "UFC Test Night", "Julius Walker vs Gerald Meerschaert",
+             "Julius Walker", 0.7, None, None, None, None, None]]
+    asked = []
+
+    def results(day):
+        asked.append(day)
+        other = ("UFC Other Night", pd.Timestamp(past), [  # another event the day before: must not be used
+            {"fighter_a": "Matheus Camilo", "fighter_b": "Jai Herbert", "result_a": 1.0}])
+        return [other, ("UFC Test Night", pd.Timestamp(past), [
+            {"fighter_a": "Christian Leroy Duncan", "fighter_b": "Brendan Allen", "result_a": 1.0}])]
+    monkeypatch.setattr(site.card_mod, "scrape_results", results)
+    old = pd.DataFrame({"date": [pd.Timestamp(past) - pd.Timedelta(days=14)], "name_a": ["X Y"], "name_b": ["Z W"],
+                        "result_a": [1.0]})
+    late = site._late_results(rows, old, date.today())
+    assert asked == [past] and tr.settle(rows, late) == 2
+    assert rows[0][tr.PICK_RES] == "L" and rows[0][tr.BET_RES] == "L"
+    assert rows[1][tr.PICK_RES] == "Cancelled"  # on the event's page nowhere: called off
+    asked.clear()
+    assert site._late_results(rows, old, date.today()) is None and asked == []  # all settled: nothing to look up
+    # only the wrong event is up: nothing is settled (or marked cancelled) from it
+    rows[0][tr.PICK_RES] = rows[0][tr.BET_RES] = rows[1][tr.PICK_RES] = None
+    monkeypatch.setattr(site.card_mod, "scrape_results", lambda day: [results(day)[0]])
+    assert site._late_results(rows, old, date.today()) is None

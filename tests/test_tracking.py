@@ -108,3 +108,17 @@ def test_report_debut_tag_names_the_debuting_fighter():
     rows = report._rows(picks)
     assert rows[0]["pick"] == "Colby Thicknesse" and rows[0]["debut"] == ["Asaf Chopurov"]
     assert rows[1]["debut"] == ["Joel Faglier", "Javad Mahjoub"]
+
+
+def test_settle_matches_names_the_odds_feed_spells_longer():
+    """Dec 2026: "Marco Tulio Silva" and "Enrique Hecher Sosa" (odds feed) are "Marco Tulio" and "Hecher Sosa" in the
+    results, and both bouts were marked cancelled."""
+    day = date(2026, 12, 5)
+    rows = [[datetime(2026, 12, 5), "UFC", "JunYong Park vs Marco Tulio Silva", "Marco Tulio Silva", 0.6, None, None, None,
+             None, None],
+            [datetime(2026, 12, 5), "UFC", "Enrique Hecher Sosa vs Abdul Hussein", "Abdul Hussein", 0.68, None,
+             "Abdul Hussein", 1.6, 2.0, None]]
+    fights = pd.DataFrame({"date": [pd.Timestamp(day)] * 2, "name_a": ["JunYong Park", "Abdul Hussein"],
+                           "name_b": ["Marco Tulio", "Hecher Sosa"], "result_a": [1.0, 1.0]})
+    assert t.settle(rows, fights, today=date(2026, 12, 8)) == 2
+    assert [r[t.PICK_RES] for r in rows] == ["L", "W"] and rows[1][t.BET_RES] == "W"

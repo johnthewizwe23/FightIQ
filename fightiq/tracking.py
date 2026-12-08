@@ -13,7 +13,7 @@ from datetime import date, datetime
 import numpy as np
 import pandas as pd
 
-from .odds import _clean, similarity
+from .odds import _clean, name_within, similarity
 
 COLUMNS = ["Date", "Event", "Fight", "Pick", "FightIQ prob.", "Pick result (W/L)", "Bet on", "Bet odds",
            "Stake (units)", "Bet result (W/L)"]
@@ -90,12 +90,12 @@ def _outcome(side: str, name_a: str, name_b: str, result_a: float) -> str:
 
 def _fuzzy_hits(names: list[str], d: date, fights_by_day: dict) -> list:
     """Bouts within 3 days whose two fighters match `names` closely, in either order."""
+    close = lambda x, y: similarity(x, y) >= 0.85 or name_within(x, y)
     hits = []
     for offset in range(-3, 4):
         for f in fights_by_day.get(d + pd.Timedelta(days=offset).to_pytimedelta(), []):
-            same = min(similarity(names[0], f.name_a), similarity(names[1], f.name_b))
-            swap = min(similarity(names[0], f.name_b), similarity(names[1], f.name_a))
-            if max(same, swap) >= 0.85:
+            if ((close(names[0], f.name_a) and close(names[1], f.name_b))
+                    or (close(names[0], f.name_b) and close(names[1], f.name_a))):
                 hits.append(f)
     return hits
 

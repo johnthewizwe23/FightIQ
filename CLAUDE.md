@@ -36,8 +36,9 @@ from the command output or by reading the PDF/workbook. Other commands:
   each locked card's published odds, then the public ufc-master dataset.
 - The Excel Predictor no longer recomputes the model: Python writes each bout's model score; Excel still
   recalculates the market, blend, EV and stake when odds are typed in.
-- ufcstats.com shows scripts a JavaScript "checking your browser" page; `fightiq/card.py` falls back to
-  driving Google Chrome with Playwright. If that fails, use the saved-page route above.
+- ufcstats.com (https://www.ufcstats.com since Dec 2026, relative links) shows scripts a JavaScript "checking your
+  browser" page; `fightiq/card.py` falls back to driving Google Chrome with Playwright. If that fails, use the saved-page
+  route above. Results the downloaded fight data doesn't have yet are read from the event's ufcstats.com page.
 - Don't change the model or bet rules (5% EV threshold, quarter Kelly capped at 2%, no bets on UFC debuts)
   without re-running `python3 -m fightiq train` and checking `reports/evaluation.md`.
 
@@ -45,7 +46,9 @@ from the command output or by reading the PDF/workbook. Other commands:
 
 `.github/workflows/fightiq-site.yml` runs `python3 -m fightiq site` daily on GitHub, commits `site/` and `site_data/`,
 and deploys `site/` to GitHub Pages. Published picks are a public record: never edit or delete files in
-`site_data/` by hand, and never change a card's picks after its `locks_at` time.
+`site_data/` by hand, and never change a card's picks after its `locks_at` time. The Record page's totals count bets
+still on at lock; every other suggestion (dropped before lock, or on a cancelled bout) is listed with its result, so
+none is ever left out (`dropped_bets` in `site.py`).
 The next card is only published (and shown) from 6am Monday Brisbane time after the current card (or a day after it
 finishes, if sooner): `next_card_from` in `site.py`; the workflow has extra runs on Monday morning Brisbane time.
 

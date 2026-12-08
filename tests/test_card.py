@@ -129,3 +129,25 @@ def test_challenge_without_browser_explains_how_to_install(monkeypatch):
     monkeypatch.setattr(card, "browser_get", no_browser)
     with pytest.raises(card.ScrapeError, match="pip3 install playwright"):
         card.list_upcoming()
+
+
+def _result_row(flags, a, b):
+    marks = "".join(f'<p><a class="b-flag"><i class="b-flag__inner"><i class="b-flag__text">{f}</i></i></a></p>'
+                    for f in flags)
+    return (f'<tr class="b-fight-details__table-row"><td>{marks}</td><td>'
+            f'<p><a href="/fighter-details/{len(a):x}a">{a}</a></p><p><a href="/fighter-details/{len(b):x}b">{b}</a></p>'
+            f'</td></tr>')
+
+
+def test_parse_results_reads_winner_draw_and_no_contest_with_relative_links():
+    """Dec 2026: ufcstats.com moved to https://www.ufcstats.com and links with relative URLs."""
+    page = "<table>" + "".join([_result_row(["Win"], "Roman", "Israel"), _result_row(["Draw", "Draw"], "Ann", "Bea"),
+                                _result_row(["NC", "NC"], "Cal", "Dan")]) + "</table>"
+    res = card.parse_results(page)
+    assert [(r["fighter_a"], r["fighter_b"]) for r in res] == [("Roman", "Israel"), ("Ann", "Bea"), ("Cal", "Dan")]
+    assert res[0]["result_a"] == 1.0 and res[1]["result_a"] == 0.5 and res[2]["result_a"] != res[2]["result_a"]
+    assert res[0]["url_a"] == "http://ufcstats.com/fighter-details/5a"
+    # an event still in progress (a bout without a result) gives nothing, so no bout is wrongly marked cancelled
+    assert card.parse_results(page.replace("</table>", _result_row([], "Eve", "Fay") + "</table>")) == []
+    relative = UPCOMING.replace("http://ufcstats.com/event-details/", "/event-details/")
+    assert card.parse_upcoming_events(relative)[0]["url"] == "https://www.ufcstats.com/event-details/aaa"

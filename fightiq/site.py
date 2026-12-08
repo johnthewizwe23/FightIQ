@@ -222,6 +222,9 @@ def update(state: Path = STATE, site: Path = SITE, scrape: bool = True, now: pd.
     if dropped:
         print(f"removed {dropped} tracking rows left over from an earlier version of a card")
     n = tr.settle(rows, fights)
+    late = _late_results(rows, fights, now.date()) if scrape else None
+    if late is not None:
+        n += tr.settle(rows, late)
     print(f"results filled in: {n}")
     write_tracking(tracking_csv, rows)
     try:
@@ -330,40 +333,139 @@ def _lookup(d: dict, name: str):
 
 
 def _same_bout(b: dict, o: dict) -> bool:
-    return ((_same_name(b["pick"], o["pick"]) and _same_name(b["opponent"], o["opponent"]))
-            or (_same_name(b["pick"], o["opponent"]) and _same_name(b["opponent"], o["pick"])))
+    """One fighter matches and the other is the same name or a close spelling of it (the odds feed and ufcstats.com
+    can spell a name differently: "Hecher Sosa" / "Enrique Hecher Sosa"). A replaced opponent makes a new bout."""
+    close = lambda x, y: _same_name(x, y) or odds_mod.name_within(x, y)
+    return any((_same_name(b["pick"], p) and close(b["opponent"], q)) or (_same_name(b["opponent"], q) and close(b["pick"], p))
+               for p, q in ((o["pick"], o["opponent"]), (o["opponent"], o["pick"])))
 
 
-def carry_odds_history(bouts: list[dict], previous: dict | None, now: str) -> None:
+def _late_results(rows: list[list], fights: pd.DataFrame, today: date) -> pd.DataFrame | None:
+    """Results of finished cards the fight data doesn't have yet (it can lag days behind), from ufcstats.com.
+
+    An event's results are only used if they settle most of the card's bouts: settling marks a bout missing from them
+    as cancelled, so the wrong event (two within a day of each other) must never be used.
+    """
+    have = set(fights["date"].dt.date)
+    days = sorted({k[0] for r in rows if r[tr.PICK] and r[tr.PICK_RES] in (None, "") and (k := tr.row_key(r))
+                   and (today - k[0]).days >= 1 and not any(abs((e - k[0]).days) <= 1 for e in have)})
+    found = []
+    for d in days:
+        try:
+            events = card_mod.scrape_results(d)
+        except Exception as exc:  # never let a results lookup stop the run
+            print(f"results for {d} not read from ufcstats.com ({str(exc).splitlines()[0][:120]})")
+            continue
+        card_rows = [r for r in rows if r[tr.PICK] and (k := tr.row_key(r)) and k[0] == d]
+        best, best_hits = None, 0
+        for name, when, bouts in events:
+            res = pd.DataFrame([{"date": pd.Timestamp(when), "name_a": b["fighter_a"], "name_b": b["fighter_b"],
+                                 "result_a": b["result_a"]} for b in bouts])
+            trial = [list(r) for r in card_rows]
+            tr.settle(trial, res, today)
+            hits = sum(r[tr.PICK_RES] in ("W", "L", "D", "NC") for r in trial)
+            if hits > best_hits:
+                best, best_hits = (name, res), hits
+        if best and 2 * best_hits >= len(card_rows):
+            print(f"results for {best[0]} read from ufcstats.com ({best_hits} of {len(card_rows)} bouts): the fight data "
+                  "hasn't caught up yet")
+            found.append(best[1])
+        elif events:
+            print(f"results on ufcstats.com near {d} don't match the card FightIQ published - not used")
+    return pd.concat(found, ignore_index=True) if found else None
+
+
+def carry_odds_history(bouts: list[dict], previous: dict | None, now: str) -> list[dict]:
     """Keep, across republishes of a card, each fighter's first posted odds and every value bet FightIQ suggested.
 
-    bout["suggested"] = {fighter: {"odds", "at"}} records the first time each side was a value bet, and is kept even if the
-    bet later disappears (odds that shorten usually push a bet under the 5% edge) or flips sides. The Record page compares
-    each suggestion with that fighter's last odds before lock, so bets the market moved towards are not left out.
-    bout["bet_first"] is the suggestion for the current bet, for display. For a card published before this tracking
-    existed, the last published odds are the earliest kept, and "at" is a time the bet was seen at (or before).
+    bout["suggested"] = {fighter: {"odds", "stake", "at"}} records the first time each side was a value bet, and is kept
+    even if the bet later disappears (odds that shorten usually push a bet under the 5% edge) or flips sides. The Record
+    page compares each suggestion with that fighter's last odds before lock, and shows how the ones dropped before lock
+    would have done. bout["bet_first"] is the suggestion for the current bet, for display. For a card published before
+    this tracking existed, the last published odds are the earliest kept, and "at" is a time the bet was seen at (or
+    before); a suggestion made before stakes were kept gets the first stake seen since.
+
+    Returns the card's "scratched" list: suggestions on bouts that have left the card (cancelled, or a new opponent),
+    which the Record page shows as void, so a suggestion never disappears from it.
     """
     old_bouts = (previous or {}).get("bouts", [])
+    scratched = (previous or {}).get("scratched", [])
     stamp = (previous or {}).get("updated_at", now)
     for b in bouts:
-        old = next((o for o in old_bouts if _same_bout(b, o)), None)
+        old = next((o for o in old_bouts + scratched if _same_bout(b, o)), None)  # a scratched bout can come back
         first = dict(old.get("first_odds") or {}) if old else {}
         if old and not first:  # legacy card: its last published odds are the earliest kept
-            first = {n: o for n, o in ((old["pick"], old["odds"]), (old["opponent"], old["opp_odds"])) if o}
+            first = {n: o for n, o in ((old["pick"], old.get("odds")), (old["opponent"], old.get("opp_odds"))) if o}
         for n, o in ((b["pick"], b["odds"]), (b["opponent"], b["opp_odds"])):
             if o and _lookup(first, n) is None:
                 first[n] = o
         b["first_odds"] = first
-        suggested = dict(old.get("suggested") or {}) if old else {}
+        suggested = {n: dict(v) for n, v in (old.get("suggested") or {}).items()} if old else {}
         if old and "suggested" not in old and old.get("bet") and old.get("bet_odds"):  # legacy card
             suggested[old["bet"]] = {"odds": old["bet_odds"], "at": stamp}
-        if b["bet"] and _lookup(suggested, b["bet"]) is None:
-            suggested[b["bet"]] = {"odds": b["bet_odds"], "at": now}
+        if b["bet"]:
+            mine = _lookup(suggested, b["bet"])
+            if mine is None:
+                suggested[b["bet"]] = {"odds": b["bet_odds"], "stake": b["stake"], "at": now}
+            elif mine.get("stake") is None:
+                mine["stake"] = b["stake"]
         b["suggested"] = suggested
         if b["bet"]:
             b["bet_first"] = dict(_lookup(suggested, b["bet"]), side=b["bet"])
         else:
             b.pop("bet_first", None)
+    gone = [{"pick": o["pick"], "opponent": o["opponent"], "first_odds": o.get("first_odds") or {},
+             "suggested": o["suggested"]} for o in old_bouts if o.get("suggested")]
+    return [o for o in scratched + gone if not any(_same_bout(b, o) for b in bouts)]
+
+
+# Suggestions shown before the site kept each one's stake, or kept the suggestions on a bout that left the card, as the
+# site showed them when first suggested (public commit history: 1d5702c, f3d081c, 5ebb02e, f7b2f26, d4d3aa1, 0208ea1,
+# 02159f0).
+EARLY_STAKES = {("2026-10-17", "Erin Blanchfield"): 2.0, ("2026-10-17", "Melissa Croden"): 2.0,
+                ("2026-11-21", "Asu Almabayev"): 0.7, ("2026-11-21", "Alessandro Costa"): 1.27,
+                ("2026-12-05", "Mario Pinto"): 2.0, ("2026-12-12", "Charles Oliveira"): 1.82,
+                ("2026-12-12", "Jacqueline Cavalcanti"): 1.13, ("2026-12-12", "King Green"): 2.0,
+                ("2026-12-12", "Shanelle Dyer"): 2.0, ("2026-12-12", "Sergei Pavlovich"): 2.0}
+EARLY_SCRATCHED = {"2026-12-05": [{"pick": "Shara Magomedov", "opponent": "Israel Adesanya", "suggested": {
+    "Shara Magomedov": {"odds": 2.62, "stake": 0.99, "at": "2026-11-24T18:58:11+00:00"}}}]}
+
+
+def _side_result(rows: list[list], day: date, side: str, other: str) -> str | None:
+    """W/L for `side` in its bout on this card (or D, NC, Cancelled), None until it is settled."""
+    for r in rows:
+        names = tr.split_fight(r[tr.FIGHT] or "")
+        if tr._to_date(r[tr.DATE]) != day or len(names) != 2 or r[tr.PICK_RES] in (None, ""):
+            continue
+        if any(_same_name(side, x) and _same_name(other, y) for x, y in (names, names[::-1])):
+            if r[tr.PICK_RES] in ("W", "L"):
+                return "W" if (r[tr.PICK_RES] == "W") == _same_name(side, r[tr.PICK]) else "L"
+            return r[tr.PICK_RES]
+    return None
+
+
+def dropped_bets(weeks: list[dict], rows: list[list]) -> list[dict]:
+    """Value bets suggested on a locked card but no longer suggested at lock, with how each would have done at the odds
+    and stake first shown. A suggestion on a bout that left the card (cancelled, or a new opponent) is void."""
+    now = datetime.now(timezone.utc)
+    out = []
+    for w in weeks:
+        if now < datetime.fromisoformat(w["locks_at"]):
+            continue
+        day = date.fromisoformat(w["date"])
+        gone = w.get("scratched", []) + EARLY_SCRATCHED.get(w["date"], [])
+        for b, void in [(b, False) for b in w["bouts"]] + [(b, True) for b in gone]:
+            for name, s in (b.get("suggested") or {}).items():
+                if not void and b.get("bet") and _same_name(name, b["bet"]):
+                    continue  # still a bet at lock: it is in the record itself
+                other = b["opponent"] if _same_name(name, b["pick"]) else b["pick"]
+                result = "Cancelled" if void else _side_result(rows, day, name, other)
+                stake = EARLY_STAKES.get((w["date"], name), s.get("stake"))
+                profit = (None if result is None or stake is None else stake * (s["odds"] - 1) if result == "W"
+                          else -stake if result == "L" else 0.0)
+                out.append({"date": w["date"], "event": w["event"], "bet": name, "vs": other, "odds": s["odds"],
+                            "stake": stake, "result": result, "profit": profit})
+    return out
 
 
 def closing_line(weeks: list[dict]) -> list[dict]:
@@ -419,7 +521,7 @@ def _publish(card, name, day, start, source, state, site, now, rows, predict_car
     picks, _ = predict_card(card.reset_index(drop=True), name, day.to_pydatetime())
     slug = existing["slug"] if existing else _slug(day_s, name)
     bouts = _bouts(picks)
-    carry_odds_history(bouts, existing, now.isoformat(timespec="seconds"))
+    scratched = carry_odds_history(bouts, existing, now.isoformat(timespec="seconds"))
     week = {
         "event": name, "date": day_s, "slug": slug, "source": source,
         "published_at": existing["published_at"] if existing else now.isoformat(timespec="seconds"),
@@ -427,6 +529,8 @@ def _publish(card, name, day, start, source, state, site, now, rows, predict_car
         "locks_at": locks_at.isoformat(timespec="seconds"),
         "bouts": bouts,
     }
+    if scratched:
+        week["scratched"] = scratched
     official = ([[a, b] for a, b in zip(card["fighter_a"], card["fighter_b"])] if source == "ufcstats.com"
                 else (existing or {}).get("official"))
     if official:
@@ -853,10 +957,11 @@ def _nice_step(span: float) -> float:
 
 
 def closing_line_section(clv: list[dict]) -> str:
-    intro = ("Bookmakers' final prices are the sharpest. If the odds on FightIQ's value bets usually get shorter between when "
-             "they are first posted and fight time, the market is moving towards FightIQ's view: the best early sign of a real "
-             "edge. If they usually drift out, any profit so far is more likely luck.")
-    head = f'<section><h2>{icon("clock")}Beating the closing line?</h2><p class="note">{intro}</p>'
+    intro = ("Bookmakers' prices get sharper as fight time nears. If the odds on FightIQ's value bets usually get shorter "
+             "between when they are first suggested and the last price FightIQ recorded before lock (its last update before "
+             "the first fight, which can be a few hours before the final price), the market is moving towards FightIQ's "
+             "view: the best early sign of a real edge. If they usually drift out, any profit so far is more likely luck.")
+    head = f'<section><h2>{icon("clock")}Did the odds move our way?</h2><p class="note">{intro}</p>'
     if not clv:
         return head + ('<div class="empty">Tracking starts with the next card that locks: every value bet\'s odds when first '
                        'suggested are compared with that fighter\'s last odds before the fights.</div></section>')
@@ -865,7 +970,7 @@ def closing_line_section(clv: list[dict]) -> str:
     avg = float(np.exp(np.mean([np.log(c["first"] / c["close"]) for c in clv]))) - 1  # typical move, unbiased up or down
     tiles = kpis([("Bets tracked", str(n), "every value bet suggested", "", "target"),
                   ("Odds shortened", f"{shorter}/{n}", "the market moved our way", "", "check"),
-                  ("Typical move", f"{avg:+.1%}", "first suggested vs last before lock",
+                  ("Typical move", f"{avg:+.1%}", "first suggested vs last recorded before lock",
                    "good" if avg > 0 else "bad" if avg < 0 else "", "model")])
     rows = "".join(f'<tr><td>{date.fromisoformat(c["date"]):%d %b %Y}</td><td><b>{esc(c["bet"])}</b></td>'
                    f'<td>{c["first"]:.2f}</td><td>{c["close"]:.2f}</td>'
@@ -873,9 +978,39 @@ def closing_line_section(clv: list[dict]) -> str:
                    f'<td>{"Yes" if c["at_lock"] else "No"}</td></tr>'
                    for c in sorted(clv, key=lambda c: c["date"], reverse=True)[:40])
     return head + tiles + (f'<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Bet</th>'
-                           f'<th>First suggested</th><th>Last before lock</th><th>Move</th><th>Still a bet at lock</th></tr>'
+                           f'<th>First suggested</th><th>Last recorded before lock</th><th>Move</th><th>Still a bet at lock</th></tr>'
                            f'</thead><tbody>{rows}</tbody>'
                            f'</table></div></section>')
+
+
+def dropped_section(dropped: list[dict], at_lock_profit: float) -> str:
+    intro = ("Value bets FightIQ suggested earlier in the week that were no longer suggested when the card locked, usually "
+             "because the odds moved and the edge fell under 5%. They are not in the totals above, which count the bets "
+             "still on at lock. Here is how each would have done at the odds and stake first shown; a bet on a bout that "
+             "was cancelled or got a new opponent is void.")
+    head = f'<section><h2>{icon("target")}Dropped before lock</h2><p class="note">{intro}</p>'
+    if not dropped:
+        return head + '<div class="empty">None so far: every value bet suggested was still on at lock.</div></section>'
+    settled = [d for d in dropped if d["result"] in ("W", "L")]
+    profit = sum(d["profit"] or 0.0 for d in dropped)
+    every = at_lock_profit + profit
+    tiles = kpis([("Dropped", str(len(dropped)), "suggested, then dropped", "", "target"),
+                  ("Won", f'{sum(d["result"] == "W" for d in settled)}/{len(settled)}', "of those that went ahead", "", "check"),
+                  ("If kept", f"{profit:+.2f}u", "at the odds and stake first shown",
+                   "good" if profit > 0 else "bad" if profit < 0 else "", "trophy"),
+                  ("Every suggestion", f"{every:+.2f}u", "bets at lock and dropped bets together",
+                   "good" if every > 0 else "bad" if every < 0 else "", "model")])
+    rows = ""
+    for d in sorted(dropped, key=lambda d: d["date"], reverse=True):
+        stake = f'{d["stake"]:.2f}u' if d["stake"] is not None else "–"
+        money = "void" if d["result"] == "Cancelled" else f'{d["profit"]:+.2f}u' if d["profit"] is not None else ""
+        cls = "good" if (d["profit"] or 0) > 0 else "bad" if (d["profit"] or 0) < 0 else ""
+        rows += (f'<tr><td>{date.fromisoformat(d["date"]):%d %b %Y}</td><td><b>{esc(d["bet"])}</b> '
+                 f'<span class="muted">vs {esc(d["vs"])}</span></td><td>{d["odds"]:.2f}</td><td>{stake}</td>'
+                 f'<td>{_badge(d["result"])}</td><td class="{cls}">{money}</td></tr>')
+    return head + tiles + (f'<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Bet</th>'
+                           f'<th>Odds first shown</th><th>Stake</th><th>Result</th><th>Profit if kept</th></tr></thead>'
+                           f'<tbody>{rows}</tbody></table></div></section>')
 
 
 def record_body(rows: list[list], weeks: list[dict]) -> str:
@@ -885,8 +1020,9 @@ def record_body(rows: list[list], weeks: list[dict]) -> str:
         ("Picks", f'{s["wins"]}-{s["losses"]}' if s["wins"] + s["losses"] else "–", "winners picked", "", "glove"),
         ("Hit rate", pct(s["wins"] / (s["wins"] + s["losses"])) if s["wins"] + s["losses"] else "–", "of settled picks",
          "", "check"),
-        ("Value bets", str(s["bets"]), f'{s["bet_wins"]} won' if s["bets"] else "none settled yet", "", "target"),
-        ("Profit", f'{s["profit"]:+.1f}u' if s["bets"] else "–", f'{s["staked"]:.1f}u staked' if s["bets"] else "",
+        ("Bets at lock", str(s["bets"]), f'{s["bet_wins"]} won' if s["bets"] else "none settled yet", "", "target"),
+        ("Profit", f'{s["profit"]:+.1f}u' if s["bets"] else "–",
+         f'{s["staked"]:.1f}u staked on bets at lock' if s["bets"] else "",
          "good" if s["profit"] > 0 else ("bad" if s["profit"] < 0 else ""), "trophy"),
         ("ROI", pct(s["roi"], 1) if s["roi"] is not None else "–", f"since {since:%d %b %Y}" if since else "",
          "good" if (s["roi"] or 0) > 0 else ("bad" if (s["roi"] or 0) < 0 else ""), "model"),
@@ -917,13 +1053,16 @@ def record_body(rows: list[list], weeks: list[dict]) -> str:
                 f"<td>{f'{r[tr.STAKE]:.1f}u' if bet else ''}</td>"
                 f'<td class="{"good" if (p or 0) > 0 else "bad" if (p or 0) < 0 else ""}">{f"{p:+.2f}u" if p is not None else ""}</td></tr>')
     empty = '<tr><td colspan="9" class="muted">The record starts with the first card published on this site.</td></tr>'
-    lede = ("Every pick and value bet since launch, settled from the official results. Nothing is ever removed or edited: "
-            f'picks lock when the first fight starts, and the full history is in the <a href="{REPO_URL}/commits">public commit log</a>.')
+    lede = ("Every pick since launch, and every value bet still on when its card locked at the first fight, settled from "
+            "the official results. Bets suggested earlier in the week but dropped before lock are listed further down, with "
+            "how they would have done. Nothing is ever removed or edited: picks lock when the first fight starts, and the "
+            f'full history is in the <a href="{REPO_URL}/commits">public commit log</a>.')
     csv_btn = f'<a class="btn" href="data/tracking.csv">{icon("data")}CSV</a>'
     return f"""
 {hero("Since launch", "Live record", lede, csv_btn, "trophy")}
 {tiles}
 <section><h2>{icon("model")}Profit over time</h2>{cumulative_chart(s["path"])}</section>
+{dropped_section(dropped_bets(weeks, rows), s["profit"])}
 {closing_line_section(closing_line(weeks))}
 <section><h2>{icon("calendar")}By event</h2>
 <div class="tablewrap"><table><thead><tr><th>Date</th><th>Event</th><th>Picks</th><th>Bets</th><th>Profit</th></tr></thead>
@@ -1056,8 +1195,9 @@ Look up any fight in this backtest on <a href="search.html">Past fights</a>.</p>
 
 <section><h2>{icon("bolt")}Honest caveats</h2>
 <ul class="rules">
-<li>The historical odds come from a public dataset that doesn't say whether they're opening or closing prices. If they're
-openers, the real edge is smaller than the backtest shows. The live record on this site is the real test.</li>
+<li>The historical odds are mostly closing prices (the middle of each fighter's closing range across bookmakers), and
+backtest bets settle at that price. Real bets are placed earlier at other prices, so the live record on this site is the
+real test.</li>
 <li>Bets are rare (a handful per card) and fights are noisy, so even a genuine edge can lose for months.</li>
 <li>The model knows nothing about injuries, weight cuts, short-notice changes or camp news.</li>
 <li>An earlier version of this model claimed 74.5% accuracy; that was an error (it used fighters' future stats). Its real

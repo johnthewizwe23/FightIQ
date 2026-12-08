@@ -27,4 +27,7 @@ ODDS_HISTORY = ROOT / "odds_history" / "bestfightodds.csv"
 # The public website's state: one JSON per published card (its odds at lock are also historical odds) + tracking
 SITE_DATA = ROOT / "site_data"
 
-UFCSTATS_UPCOMING = "http://ufcstats.com/statistics/events/upcoming"
+# ufcstats.com moved to https://www.ufcstats.com in December 2026 (its pages now link with relative URLs)
+UFCSTATS = "https://www.ufcstats.com"
+UFCSTATS_UPCOMING = UFCSTATS + "/statistics/events/upcoming"
+UFCSTATS_COMPLETED = UFCSTATS + "/statistics/events/completed"

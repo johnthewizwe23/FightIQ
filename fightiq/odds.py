@@ -84,6 +84,14 @@ def _clean(name: str) -> str:
     return norm_name(re.sub(r"\s*\(.*?\)|\s*#\d+$", "", str(name)))
 
 
+def name_within(x: str, y: str) -> bool:
+    """One name is the other with a name left out: "Hecher Sosa" / "Enrique Hecher Sosa", "Marco Tulio" / "Marco Tulio
+    Silva" (the odds feed and ufcstats.com can differ like this; similarity() alone scores them too low)."""
+    a, b = set(_clean(x).split()), set(_clean(y).split())
+    short, long = sorted((a, b), key=len)
+    return len(short) >= 2 and short <= long
+
+
 def similarity(x: str, y: str) -> float:
     x, y = _clean(x), _clean(y)
     if not x or not y:

@@ -108,12 +108,14 @@ and average confidence per card) and **How it works** (method, factors, backtest
 default with a dark-mode switch; asset URLs carry a content hash so browsers always load the latest styles.
 
 * The card comes from ufcstats.com when it can be read; otherwise from The Odds API feed (UFC bouts only).
+* Results are filled in from the fight data once each event is over. That data can lag days behind ufcstats.com (in
+  December 2026 its daily refresh broke when ufcstats.com moved to https with relative links), so a finished card it
+  doesn't have yet is settled from the event's own ufcstats.com page.
 * The next card goes up at 6am Monday Brisbane time (Sunday 20:00 UTC; or a day after the current card finishes, if
   that is sooner), so the weekend's card stays on the home page while it is fought and its results come in. Extra
   runs on Monday morning Brisbane time make sure it goes up even when GitHub starts a scheduled run late.
 * Picks refresh with the latest odds until the first bout starts, then lock and never change. Every update is
   committed to `site_data/` (one JSON per card + `tracking.csv`), so the history is public and timestamped.
-* Results are filled in from the fight data once each event is over.
 * **Past fights** reads `site_data/fight_history.json`, rebuilt on every run: each year's fights are predicted by
   a model trained only on earlier years (from 2015 on these are exactly the backtest's predictions and bets).
 
@@ -225,13 +227,17 @@ each year is predicted by a model trained only on earlier years.
   historical prices (two sides implying under 100% or over 115%) are dropped. The power method was fixed in advance and
   made both the market and the blended probabilities slightly but consistently more accurate in 2016-20 and 2021-26;
   the ROI change (+14% to +16%) is well within noise. The Excel Predictor uses the identical calculation.
-* The website's Record page checks the **closing line**: each value bet's first posted odds against the last odds
-  before the picks lock. Odds that usually shorten are the best early sign the edge is real.
+* The website's Record page counts every pick and every value bet still on when its card locks (the first fight).
+  Bets suggested earlier in the week but dropped before lock are listed separately with how they would have done at the
+  odds and stake first shown (a cancelled bout's bet is void), with a total for every suggestion together.
+* It also checks whether **the odds moved our way**: each value bet's first suggested odds against the last price
+  FightIQ recorded before lock (its last update before the first fight, which can be hours before the true closing
+  price). Odds that usually shorten are the best early sign the edge is real.
 * Historical odds are closing prices: the middle of each fighter's closing range across bookmakers
   (bestfightodds.com), then the odds FightIQ itself published at lock, then the public
   [ultimate_ufc_dataset](https://github.com/shortlikeafox/ultimate_ufc_dataset). Bets in the backtest settle at that
-  middle price. Log the odds you actually get, compare them with the closing line, and size small until the live
-  record agrees.
+  middle price. Log the odds you actually get, compare them with the last price before the fights, and size small until
+  the live record agrees.
 
 ## Project layout
 

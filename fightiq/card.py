@@ -8,6 +8,9 @@ import sys
 import time
 from datetime import date, datetime, timedelta
 
+from urllib.parse import urljoin
+
+import numpy as np
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
@@ -25,11 +28,8 @@ BROWSER_HEADERS = {
 HEADER_PROFILES = [None, BROWSER_HEADERS]
 
 # Pages that list the next event. The completed-events page shows the next event in its top row,
-# so it is the fallback if the upcoming page can't be read. ufcstats.com only serves http.
-EVENT_LIST_URLS = [
-    config.UFCSTATS_UPCOMING,
-    "http://ufcstats.com/statistics/events/completed",
-]
+# so it is the fallback if the upcoming page can't be read.
+EVENT_LIST_URLS = [config.UFCSTATS_UPCOMING, config.UFCSTATS_COMPLETED]
 _session = requests.Session()
 DEBUG_HTML = config.OUTPUT_DIR / "ufcstats_debug.html"
 
@@ -175,14 +175,15 @@ def fighter_url(href: str) -> str:
 
 
 def parse_upcoming_events(html: str) -> list[dict]:
-    """Events listed on ufcstats.com/statistics/events/upcoming, soonest first."""
+    """Events listed on an ufcstats.com events page (upcoming or completed), soonest first."""
     soup = BeautifulSoup(html, "html.parser")
     events = []
     for a in soup.select('a[href*="event-details"]'):
         row = a.find_parent("tr")
         date_tag = row.select_one("span.b-statistics__date") if row else None
         date = _parse_date(date_tag.get_text(strip=True)) if date_tag else None
-        events.append({"name": a.get_text(strip=True), "url": a["href"].strip(), "date": date})
+        url = urljoin(config.UFCSTATS + "/", a["href"].strip())  # links are relative since December 2026
+        events.append({"name": a.get_text(strip=True), "url": url, "date": date})
     events.sort(key=lambda e: e["date"] or datetime.max)
     return events
 
@@ -214,6 +215,41 @@ def parse_event(html: str) -> dict:
             "weight_class": weight,
         })
     return {"name": name, "date": date, "bouts": bouts}
+
+
+OUTCOMES = {"win": 1.0, "draw": 0.5, "nc": np.nan}  # the flag on a finished bout's row, for the first fighter listed
+
+
+def parse_results(html: str) -> list[dict]:
+    """Every bout's result from a finished event's page (the winner is listed first); [] until every bout has one."""
+    out = []
+    for row in BeautifulSoup(html, "html.parser").select("tr.b-fight-details__table-row"):
+        links = row.select('a[href*="fighter-details"]')
+        if len(links) < 2:
+            continue
+        flags = {i.get_text(strip=True).lower() for i in row.select("i.b-flag__text")}
+        outcome = next((OUTCOMES[f] for f in OUTCOMES if f in flags), None)
+        if outcome is None:
+            return []
+        out.append({"fighter_a": links[0].get_text(strip=True), "url_a": fighter_url(links[0]["href"]),
+                    "fighter_b": links[1].get_text(strip=True), "url_b": fighter_url(links[1]["href"]),
+                    "result_a": outcome})
+    return out
+
+
+def scrape_results(event_date) -> list[tuple[str, datetime, list[dict]]]:
+    """(name, date, results) of each finished UFC event within a day of `event_date` with every result up, read from
+    ufcstats.com. The fight data FightIQ downloads can lag days behind, so finished cards are settled from here meanwhile.
+    """
+    target = pd.Timestamp(event_date).date()
+    html, ok = _fetch_until(config.UFCSTATS_COMPLETED, lambda h: bool(parse_upcoming_events(h)))
+    found = []
+    for ev in parse_upcoming_events(html) if ok else []:
+        if ev["date"] and abs((ev["date"].date() - target).days) <= 1 and ev["date"].date() < date.today():
+            page, ok = _fetch_until(ev["url"], lambda h: bool(parse_results(h)))
+            if ok:
+                found.append((ev["name"], ev["date"], parse_results(page)))
+    return found
 
 
 def _parse_date(text: str):
