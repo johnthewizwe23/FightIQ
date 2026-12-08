@@ -4,24 +4,24 @@
   "slug": "2026-12-12_UFC-Oliveira-vs-Lopes",
   "source": "odds feed",
   "published_at": "2026-12-07T01:53:14+00:00",
-  "updated_at": "2026-12-07T20:54:16+00:00",
+  "updated_at": "2026-12-08T05:05:02+00:00",
   "locks_at": "2026-12-12T22:15:00+00:00",
   "bouts": [
     {
       "pick": "Charles Oliveira",
       "opponent": "Diego Lopes",
-      "p": 0.6277,
+      "p": 0.6292,
       "p_model": 0.6598,
-      "p_market": 0.5868,
+      "p_market": 0.5885,
       "odds": 1.67,
-      "opp_odds": 2.34,
+      "opp_odds": 2.36,
       "debut": false,
       "debut_names": [],
-      "bet": null,
-      "bet_odds": null,
-      "bet_p": null,
-      "edge": null,
-      "stake": null,
+      "bet": "Charles Oliveira",
+      "bet_odds": 1.67,
+      "bet_p": 0.6292,
+      "edge": 0.0507,
+      "stake": 1.89,
       "first_odds": {
         "Charles Oliveira": 1.69,
         "Diego Lopes": 2.3
@@ -31,6 +31,11 @@
           "odds": 1.69,
           "at": "2026-12-07T01:53:14+00:00"
         }
+      },
+      "bet_first": {
+        "odds": 1.69,
+        "at": "2026-12-07T01:53:14+00:00",
+        "side": "Charles Oliveira"
       }
     },
     {
@@ -140,11 +145,11 @@
     {
       "pick": "Damian Pinas",
       "opponent": "Christopher Ewert",
-      "p": 0.9047,
+      "p": 0.905,
       "p_model": 0.8171,
-      "p_market": 0.8809,
+      "p_market": 0.8812,
       "odds": 1.12,
-      "opp_odds": 6.7,
+      "opp_odds": 6.75,
       "debut": true,
       "debut_names": [
         "Christopher Ewert"
@@ -194,10 +199,10 @@
     {
       "pick": "Malcolm Wellmaker",
       "opponent": "John Yannis",
-      "p": 0.5755,
+      "p": 0.5737,
       "p_model": 0.4571,
-      "p_market": 0.6001,
-      "odds": 1.64,
+      "p_market": 0.5981,
+      "odds": 1.65,
       "opp_odds": 2.43,
       "debut": false,
       "debut_names": [],
@@ -215,11 +220,11 @@
     {
       "pick": "Chris Padilla",
       "opponent": "Chase Hooper",
-      "p": 0.6499,
+      "p": 0.6461,
       "p_model": 0.5785,
-      "p_market": 0.642,
+      "p_market": 0.6377,
       "odds": 1.54,
-      "opp_odds": 2.72,
+      "opp_odds": 2.65,
       "debut": false,
       "debut_names": [],
       "bet": null,
@@ -236,11 +241,11 @@
     {
       "pick": "Cody Haddon",
       "opponent": "Chris Gutierrez",
-      "p": 0.7742,
+      "p": 0.7764,
       "p_model": 0.6733,
-      "p_market": 0.7559,
+      "p_market": 0.7584,
       "odds": 1.3,
-      "opp_odds": 3.75,
+      "opp_odds": 3.85,
       "debut": false,
       "debut_names": [],
       "bet": null,
@@ -257,10 +262,10 @@
     {
       "pick": "Quentin Pasley",
       "opponent": "Junior Tafa",
-      "p": 0.7155,
+      "p": 0.7117,
       "p_model": 0.4199,
-      "p_market": 0.7611,
-      "odds": 1.29,
+      "p_market": 0.7572,
+      "odds": 1.3,
       "opp_odds": 3.8,
       "debut": true,
       "debut_names": [
@@ -280,18 +285,18 @@
     {
       "pick": "Michelle Montague",
       "opponent": "Jacqueline Cavalcanti",
-      "p": 0.5523,
+      "p": 0.5575,
       "p_model": 0.4088,
-      "p_market": 0.5916,
+      "p_market": 0.5973,
       "odds": 1.65,
-      "opp_odds": 2.35,
+      "opp_odds": 2.42,
       "debut": false,
       "debut_names": [],
       "bet": "Jacqueline Cavalcanti",
-      "bet_odds": 2.35,
-      "bet_p": 0.4477,
-      "edge": 0.052,
-      "stake": 0.96,
+      "bet_odds": 2.42,
+      "bet_p": 0.4425,
+      "edge": 0.0709,
+      "stake": 1.25,
       "first_odds": {
         "Michelle Montague": 1.7,
         "Jacqueline Cavalcanti": 2.3
@@ -311,10 +316,10 @@
     {
       "pick": "Roque Conceicao",
       "opponent": "Nilson Rojas",
-      "p": 0.6559,
+      "p": 0.6509,
       "p_model": 0.4975,
-      "p_market": 0.6753,
-      "odds": 1.45,
+      "p_market": 0.6697,
+      "odds": 1.47,
       "opp_odds": 2.9,
       "debut": true,
       "debut_names": [
