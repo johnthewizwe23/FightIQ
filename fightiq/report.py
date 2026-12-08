@@ -381,7 +381,7 @@ def _bets_page(c, rows, event, when, record):
         text(c, M + 5 * mm, y + 9 * mm, "LIVE RECORD", "Helvetica-Bold", 7, SLATE)
         parts = [("PICKS", f"{record['wins']}-{record['losses']}"),
                  ("HIT RATE", f"{record['wins'] / max(1, record['wins'] + record['losses']):.0%}"),
-                 ("BETS", str(record["bets"])),
+                 ("BETS AT LOCK", str(record["bets"])),
                  ("PROFIT", f"{record['profit']:+.1f}u"),
                  ("ROI", f"{record['roi']:+.0%}" if record["roi"] is not None else "–")]
         pw = (CONTENT_W - 40 * mm) / len(parts)
