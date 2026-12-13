@@ -1,0 +1,301 @@
+{
+  "event": "UFC Fight Night: Rodriguez vs. Garcia",
+  "date": "2027-01-16",
+  "slug": "2027-01-16_UFC-Fight-Night-Rodriguez-vs-Garcia",
+  "source": "ufcstats.com",
+  "published_at": "2026-12-13T22:59:04+00:00",
+  "updated_at": "2026-12-13T22:59:04+00:00",
+  "locks_at": "2027-01-15T12:00:00+00:00",
+  "bouts": [
+    {
+      "pick": "Steve Garcia",
+      "opponent": "Yair Rodriguez",
+      "p": 0.5801,
+      "p_model": 0.5801,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "Roberto Soldic",
+      "opponent": "Daniel Rodriguez",
+      "p": 0.765,
+      "p_model": 0.765,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "Chidi Njokuani",
+      "opponent": "Ignacio Bahamondes",
+      "p": 0.5187,
+      "p_model": 0.5187,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "Geoff Neal",
+      "opponent": "Chris Curtis",
+      "p": 0.5527,
+      "p_model": 0.5527,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "Louie Sutherland",
+      "opponent": "Ryan Spann",
+      "p": 0.5926,
+      "p_model": 0.5926,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "Kennedy Nzechukwu",
+      "opponent": "Elisha Ellison",
+      "p": 0.7126,
+      "p_model": 0.7126,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "Gilbert Urbina",
+      "opponent": "Robert Valentin",
+      "p": 0.5218,
+      "p_model": 0.5218,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "Alden Coria",
+      "opponent": "Michael Aljarouj",
+      "p": 0.7031,
+      "p_model": 0.7031,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "MarQuel Mederos",
+      "opponent": "Diego Ferreira",
+      "p": 0.6203,
+      "p_model": 0.6203,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "Magomed Zaynukov",
+      "opponent": "Piero Guaylupo",
+      "p": 0.6164,
+      "p_model": 0.6164,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": true,
+      "debut_names": [
+        "Piero Guaylupo"
+      ],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "John Garza",
+      "opponent": "Toshiomi Kazama",
+      "p": 0.7095,
+      "p_model": 0.7095,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "Steven Asplund",
+      "opponent": "Gokhan Saricam",
+      "p": 0.6307,
+      "p_model": 0.6307,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    },
+    {
+      "pick": "Sam Hughes",
+      "opponent": "Karolina Kowalkiewicz",
+      "p": 0.7697,
+      "p_model": 0.7697,
+      "p_market": null,
+      "odds": null,
+      "opp_odds": null,
+      "debut": false,
+      "debut_names": [],
+      "bet": null,
+      "bet_odds": null,
+      "bet_p": null,
+      "edge": null,
+      "stake": null,
+      "first_odds": {},
+      "suggested": {}
+    }
+  ],
+  "official": [
+    [
+      "Yair Rodriguez",
+      "Steve Garcia"
+    ],
+    [
+      "Daniel Rodriguez",
+      "Roberto Soldic"
+    ],
+    [
+      "Chidi Njokuani",
+      "Ignacio Bahamondes"
+    ],
+    [
+      "Geoff Neal",
+      "Chris Curtis"
+    ],
+    [
+      "Ryan Spann",
+      "Louie Sutherland"
+    ],
+    [
+      "Kennedy Nzechukwu",
+      "Elisha Ellison"
+    ],
+    [
+      "Gilbert Urbina",
+      "Robert Valentin"
+    ],
+    [
+      "Alden Coria",
+      "Michael Aljarouj"
+    ],
+    [
+      "Diego Ferreira",
+      "MarQuel Mederos"
+    ],
+    [
+      "Magomed Zaynukov",
+      "Piero Guaylupo"
+    ],
+    [
+      "John Garza",
+      "Toshiomi Kazama"
+    ],
+    [
+      "Steven Asplund",
+      "Gokhan Saricam"
+    ],
+    [
+      "Sam Hughes",
+      "Karolina Kowalkiewicz"
+    ]
+  ]
+}
