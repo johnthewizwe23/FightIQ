@@ -4,7 +4,7 @@
   "slug": "2027-01-16_UFC-Fight-Night-Rodriguez-vs-Garcia",
   "source": "ufcstats.com",
   "published_at": "2026-12-13T22:59:04+00:00",
-  "updated_at": "2026-12-30T15:19:28+00:00",
+  "updated_at": "2026-12-31T15:29:26+00:00",
   "locks_at": "2027-01-16T22:00:00+00:00",
   "bouts": [
     {
@@ -31,11 +31,11 @@
     {
       "pick": "Roberto Soldic",
       "opponent": "Daniel Rodriguez",
-      "p": 0.8443,
+      "p": 0.8585,
       "p_model": 0.765,
-      "p_market": 0.815,
+      "p_market": 0.8333,
       "odds": 1.2,
-      "opp_odds": 4.5,
+      "opp_odds": 6.0,
       "debut": false,
       "debut_names": [],
       "bet": null,
